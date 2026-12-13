@@ -10,7 +10,7 @@ const hourlyGifs = [
   "assets/g/orangecat.gif",
 ];
 
-const plsDoIntro = () => {
+const plsDoIntro = (): ReturnType<typeof createTimeline> | undefined => {
   const introSectionEl = document.querySelector<HTMLElement>(
     "section#intro-section",
   );
@@ -55,7 +55,7 @@ const plsDoIntro = () => {
       spinCatEl,
       spinCatContainer,
     });
-    return;
+    return undefined;
   }
 
   const currentHour = new Date().getHours();
@@ -126,7 +126,88 @@ const plsDoIntro = () => {
     },
     `-=${subtitleDuration + 200}`,
   );
+
+  return timeline;
 };
+
+const plsDoScrollHint = (introTimeline?: ReturnType<typeof createTimeline>) => {
+  const hint = document.querySelector<HTMLButtonElement>("#scroll-hint");
+  const arrow = hint?.querySelector<HTMLElement>("i");
+  const aboutSection = document.querySelector<HTMLElement>("#about-me-section");
+  if (!hint || !arrow || !aboutSection) return;
+
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  const SHOW_DELAY = 800;
+  const HIDE_AFTER_SCROLL = 40;
+
+  let dismissed = false;
+  let shown = false;
+  let bob: ReturnType<typeof animate> | undefined;
+
+  const show = () => {
+    if (dismissed || shown) return;
+    shown = true;
+    hint.tabIndex = 0;
+    hint.style.pointerEvents = "auto";
+    animate(hint, {
+      opacity: [0, 1],
+      translateY: reduceMotion ? 0 : [8, 0],
+      duration: 700,
+      ease: "outCubic",
+    });
+    // gentle bob on the arrow only (skipped for reduced motion)
+    if (!reduceMotion) {
+      bob = animate(arrow, {
+        translateY: [0, 4],
+        duration: 900,
+        ease: "inOutSine",
+        loop: true,
+        alternate: true,
+      });
+    }
+  };
+
+  const hide = () => {
+    if (dismissed) return;
+    dismissed = true;
+    window.removeEventListener("scroll", onScroll);
+    hint.tabIndex = -1;
+    hint.style.pointerEvents = "none";
+    animate(hint, {
+      opacity: 0,
+      translateY: reduceMotion ? 0 : 8,
+      duration: 400,
+      ease: "outCubic",
+      onComplete: () => {
+        bob?.pause();
+        hint.remove();
+      },
+    });
+  };
+
+  const onScroll = () => {
+    if (window.scrollY > HIDE_AFTER_SCROLL) hide();
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  hint.addEventListener("click", () => {
+    aboutSection.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  });
+
+  if (introTimeline) {
+    introTimeline.then(() => window.setTimeout(show, SHOW_DELAY));
+    window.setTimeout(show, 6000);
+  } else {
+    window.setTimeout(show, 3500);
+  }
+};
+
 const plsDoScrollThemeMorph = () => {
   const aboutSection = document.querySelector<HTMLElement>("#about-me-section");
   if (!aboutSection) return;
@@ -259,6 +340,7 @@ const plsDoAboutAnimation = () => {
   }, observerOptions);
   observer.observe(aboutSection);
 };
+
 const plsDoInjectProjectsSection = () => {
   if (PROJECTS.length === 0) {
     document.querySelector("#projects-section")?.classList.add("hidden");
@@ -277,16 +359,49 @@ const plsDoInjectProjectsSection = () => {
 
     const topPanel = document.createElement("div");
     topPanel.className =
-      "relative h-48 sm:h-56 bg-neutral-100 border-b-2 border-[var(--color-primary)] overflow-hidden flex items-center justify-center";
+      "relative h-48 sm:h-56 bg-[var(--color-secondary)] border-b-2 border-[var(--color-primary)] overflow-hidden flex items-center justify-center";
+
+    // themed fallback for projects with no (or a broken) preview image
+    const addPlaceholder = () => {
+      const placeholder = document.createElement("div");
+      placeholder.className =
+        "absolute inset-0 flex items-center justify-center px-6";
+      placeholder.setAttribute("aria-hidden", "true"); // the card heading already names it
+
+      // halftone dots, same look as the about / contacts cards
+      const dots = document.createElement("div");
+      dots.className = "absolute inset-0 manga-dots";
+
+      const word = document.createElement("span");
+      word.className =
+        "relative max-w-full text-center font-extrabold lowercase leading-[0.95] tracking-tighter break-words text-[var(--color-primary)]";
+      word.textContent = `${project.title}.`;
+      word.style.textShadow =
+        "3px 3px 0 color-mix(in srgb, var(--color-muted) 45%, transparent)";
+
+      topPanel.style.containerType = "inline-size";
+      const chars = Math.max(word.textContent.length, 1);
+      word.style.fontSize = `clamp(1.75rem, ${(147 / chars).toFixed(1)}cqw, 4.5rem)`;
+
+      placeholder.append(dots, word);
+      topPanel.prepend(placeholder); // prepend keeps it under the grid overlay
+    };
 
     if (project.previewImage) {
       const previewImage = document.createElement("img");
       previewImage.src = project.previewImage;
       previewImage.className =
-        "absolute inset-0 w-full h-full object-cover center  ";
+        "absolute inset-0 w-full h-full object-cover object-center";
       previewImage.alt = project.title;
       previewImage.draggable = false;
+      // image URL failed to load -> fall back to the placeholder
+      previewImage.onerror = () => {
+        previewImage.remove();
+        addPlaceholder();
+      };
       topPanel.appendChild(previewImage);
+    } else {
+      addPlaceholder();
     }
 
     const gridBg = document.createElement("div");
@@ -651,7 +766,8 @@ const plsDoContactsAnimation = () => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  plsDoIntro();
+  const introTimeline = plsDoIntro();
+  plsDoScrollHint(introTimeline);
   plsDoScrollThemeMorph();
   plsDoAboutAnimation();
   plsDoInjectProjectsSection();

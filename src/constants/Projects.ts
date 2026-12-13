@@ -4,7 +4,7 @@ export interface Project {
   description: string;
   buttonText: string;
   link: string;
-  previewImage: string;
+  previewImage?: string;
 }
 
 export const PROJECTS: Project[] = [
@@ -16,6 +16,14 @@ export const PROJECTS: Project[] = [
     buttonText: "Visit",
     previewImage: "https://chai-i.netlify.app/assets/og-image.png",
     link: "https://chai-i.netlify.app",
+  },
+  {
+    title: "Peekaboo",
+    category: "website",
+    description:
+      "A fun browser-based webcam playground where anyone can try filters and effects, preview them live, and capture photos.",
+    buttonText: "Visit",
+    link: "https://user-lezi.github.io/Peekaboo",
   },
   {
     title: "Leziscript",

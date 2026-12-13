@@ -6,6 +6,39 @@
     <title>Lezi — Portfolio</title>
     <link rel="icon" type="image/gif" href="/assets/g/wavingwelcomecat.gif" />
 
+    <meta
+      name="description"
+      content="lezi, a developer who builds javascript and typescript projects and random web experiments, with a fondness for cats."
+    />
+    <link rel="canonical" href="https://user-lezi.github.io/" />
+
+    <!-- Open Graph (Discord, Facebook, LinkedIn, WhatsApp...) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lezi" />
+    <meta property="og:title" content="Lezi — Portfolio" />
+    <meta
+      property="og:description"
+      content="cool stuff i build. javascript, typescript, and random web experiments."
+    />
+    <meta property="og:url" content="https://user-lezi.github.io/" />
+    <meta
+      property="og:image"
+      content="https://user-lezi.github.io/assets/i/me.jpg"
+    />
+    <meta property="og:image:alt" content="Lezi's avatar" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Lezi — Portfolio" />
+    <meta
+      name="twitter:description"
+      content="cool stuff i build. javascript, typescript, and random web experiments."
+    />
+    <meta
+      name="twitter:image"
+      content="https://user-lezi.github.io/assets/i/me.jpg"
+    />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
@@ -94,13 +127,24 @@
             cool stuff i build.
           </h1>
         </div>
+
+        <button
+          id="scroll-hint"
+          type="button"
+          tabindex="-1"
+          aria-label="Scroll down to the about me section"
+          class="intro-arrow pointer-events-none fixed z-10 inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] sm:bottom-[calc(3rem+env(safe-area-inset-bottom))] mx-auto flex w-fit items-center gap-2 rounded-lg px-3 py-2 font-medium text-sm sm:text-base text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)]"
+        >
+          <span>psst, keep scrolling</span>
+          <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+        </button>
       </section>
 
       <!-- About Me Section -->
       <section
         id="about-me-section"
         aria-label="About me section"
-        class="relative manga-dots border-2 border-[var(--color-primary)] rounded-2xl mt-16 p-4 sm:p-6 lg:p-8 shadow-[4px_4px_0px_0px_var(--color-primary)]"
+        class="relative scroll-mt-10 manga-dots border-2 border-[var(--color-primary)] rounded-2xl mt-16 p-4 sm:p-6 lg:p-8 shadow-[4px_4px_0px_0px_var(--color-primary)]"
       >
         <div
           class="relative z-10 grid grid-cols-1 md:grid-cols-[14rem_minmax(0,1fr)] gap-5 md:gap-6 items-stretch"
