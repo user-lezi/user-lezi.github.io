@@ -665,9 +665,19 @@ const plsDoInjectContactsSection = () => {
     item.className =
       "contact-pill manga-button inline-flex items-center gap-3.5 px-5 py-3 rounded-xl bg-[var(--color-secondary)] text-[var(--color-primary)] font-bold text-sm sm:text-base opacity-0";
 
-    const icon = document.createElement("i");
-    icon.className = `${contact.icon} text-xl text-[var(--color-primary)]`;
-    icon.setAttribute("aria-hidden", "true");
+    if (contact.iconRaw) {
+      const icon = document.createElement("span");
+      icon.className =
+        "inline-flex items-center justify-center w-5 h-5 shrink-0 text-[var(--color-primary)] [&>svg]:w-full [&>svg]:h-full";
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = contact.iconRaw;
+      item.appendChild(icon);
+    } else if (contact.icon) {
+      const icon = document.createElement("i");
+      icon.className = `${contact.icon} text-xl text-[var(--color-primary)]`;
+      icon.setAttribute("aria-hidden", "true");
+      item.appendChild(icon);
+    }
 
     const textWrapper = document.createElement("div");
     textWrapper.className = "flex flex-col text-left";
@@ -688,7 +698,6 @@ const plsDoInjectContactsSection = () => {
     arrow.className = "fa-solid fa-arrow-right text-base ml-auto";
     arrow.setAttribute("aria-hidden", "true");
 
-    item.appendChild(icon);
     item.appendChild(textWrapper);
     item.appendChild(arrow);
 
