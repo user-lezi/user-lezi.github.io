@@ -26,6 +26,14 @@ export const PROJECTS: Project[] = [
     link: "https://user-lezi.github.io/Peekaboo",
   },
   {
+    title: "Bad Username Generator",
+    category: "website",
+    description: `generates usernames that should never be used`,
+    buttonText: "Get yours",
+    previewImage: "/assets/i/badusername.png",
+    link: "https://iiezl.github.io/bad-username-generator/",
+  },
+  {
     title: "Leziscript",
     category: "library",
     description:
